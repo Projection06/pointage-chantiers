@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<title>Pointage chantiers</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root {
+    --bleu: #1f3a5f; --bleu-clair: #e8eef6; --vert: #92d050; --orange: #ffc000;
+    --texte: #1d2430; --gris: #6b7480; --bord: #d5dbe3; --fond: #f4f6f9; --rouge: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--fond); color: var(--texte);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bleu); color: #fff;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px; display: flex; align-items: center; gap: 10px; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; font-weight: 600; }
+  .mois { display: flex; align-items: center; gap: 4px; }
+  .mois span { min-width: 120px; text-align: center; font-weight: 600; font-size: 15px; }
+  .mois button { background: rgba(255,255,255,.15); color: #fff; border: 0; width: 34px; height: 34px;
+    border-radius: 8px; font-size: 18px; cursor: pointer; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 12px 40px; }
+  .carte { background: #fff; border: 1px solid var(--bord); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .carte h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--gris);
+    margin: 0 0 10px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  label { display: block; font-size: 13px; color: var(--gris); margin: 10px 0 4px; }
+  input, textarea { width: 100%; font: inherit; padding: 10px 11px; border: 1px solid var(--bord);
+    border-radius: 8px; background: #fff; color: var(--texte); }
+  input:focus, textarea:focus { outline: 2px solid var(--bleu); outline-offset: -1px; border-color: transparent; }
+  textarea { min-height: 58px; resize: vertical; }
+  .ligne { display: flex; gap: 10px; } .ligne > div { flex: 1; min-width: 0; }
+  .types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .types button { padding: 12px 0; font-size: 16px; font-weight: 700; border-radius: 8px; cursor: pointer;
+    border: 2px solid var(--bord); background: #fff; color: var(--texte); }
+  .types button[data-t^="P"].actif { background: var(--vert); border-color: #6fa832; }
+  .types button[data-t^="D"].actif { background: var(--orange); border-color: #d9a300; }
+  .types small { display: block; font-size: 11px; font-weight: 500; color: var(--gris); }
+  .types .actif small { color: var(--texte); }
+  .recents { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+  .recents button { border: 1px solid var(--bord); background: var(--bleu-clair); color: var(--bleu);
+    border-radius: 999px; padding: 6px 11px; font-size: 13px; cursor: pointer; max-width: 100%;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn { display: block; width: 100%; padding: 13px; font: inherit; font-weight: 600; border-radius: 10px;
+    border: 0; cursor: pointer; background: var(--bleu); color: #fff; margin-top: 14px; }
+  .btn.sec { background: #fff; color: var(--bleu); border: 1px solid var(--bleu); }
+  .btn.petit { padding: 9px; margin-top: 8px; font-size: 14px; }
+  .alerte { background: #fff4e0; border: 1px solid #f0c36d; color: #7a5300; padding: 8px 10px;
+    border-radius: 8px; font-size: 13px; margin-top: 10px; }
+  .totaux { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .totaux div { background: var(--fond); border-radius: 8px; padding: 8px 4px; }
+  .totaux b { display: block; font-size: 18px; }
+  .totaux span { font-size: 12px; color: var(--gris); }
+  .jour { border-top: 1px solid var(--bord); padding: 8px 0; }
+  .jour:first-child { border-top: 0; }
+  .jour .date { font-size: 13px; font-weight: 600; color: var(--gris); margin-bottom: 4px; text-transform: capitalize; }
+  .entree { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-radius: 8px; cursor: pointer; }
+  .entree:hover { background: var(--fond); }
+  .badge { flex: none; width: 42px; text-align: center; font-weight: 700; font-size: 13px; padding: 5px 0; border-radius: 6px; }
+  .badge.P { background: var(--vert); } .badge.D { background: var(--orange); }
+  .entree .txt { flex: 1; min-width: 0; }
+  .entree .t1 { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .entree .t2 { font-size: 12px; color: var(--gris); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vide { color: var(--gris); font-size: 14px; text-align: center; padding: 12px 0; }
+  .edition { background: var(--bleu-clair); color: var(--bleu); font-size: 13px; padding: 6px 10px;
+    border-radius: 8px; margin-bottom: 4px; display: none; justify-content: space-between; align-items: center; }
+  .edition.on { display: flex; }
+  .edition button, .lien { background: none; border: 0; color: var(--bleu); font: inherit; font-size: 13px;
+    text-decoration: underline; cursor: pointer; padding: 0; }
+  .suppr { color: var(--rouge); }
+  details summary { cursor: pointer; font-size: 14px; color: var(--gris); font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: #222; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px; opacity: 0;
+    transition: opacity .2s; pointer-events: none; z-index: 10; max-width: 90vw; }
+  .toast.on { opacity: 1; }
+  .aide { font-size: 12px; color: var(--gris); margin-top: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pointage</h1>
+  <div class="mois">
+    <button id="moisPrec" aria-label="Mois précédent">‹</button>
+    <span id="moisLib"></span>
+    <button id="moisSuiv" aria-label="Mois suivant">›</button>
+  </div>
+</header>
+
+<main>
+  <section class="carte" id="carteForm">
+    <h2>Nouveau pointage</h2>
+    <div class="edition" id="bandeauEdition"><span>Modification d'un pointage</span><button id="annulerEdition">Annuler</button></div>
+    <div class="recents" id="recents"></div>
+
+    <div class="ligne">
+      <div><label for="fDate">Date</label><input type="date" id="fDate" required></div>
+      <div><label for="fEntreprise">Entreprise</label><input id="fEntreprise" list="lEntreprises" autocomplete="off" placeholder="Entreprise"></div>
+    </div>
+    <div class="ligne">
+      <div style="flex:.8"><label for="fNum">N° chantier</label><input id="fNum" list="lNums" autocomplete="off" placeholder="N°"></div>
+      <div><label for="fNom">Nom du chantier</label><input id="fNom" list="lNoms" autocomplete="off" placeholder="Nom"></div>
+    </div>
+    <label>Type de journée</label>
+    <div class="types" id="types">
+      <button type="button" data-t="P">P<small>Présentiel</small></button>
+      <button type="button" data-t="D">D<small>Distanciel</small></button>
+      <button type="button" data-t="P/2">P/2<small>½ prés.</small></button>
+      <button type="button" data-t="D/2">D/2<small>½ dist.</small></button>
+    </div>
+    <label for="fCom">Commentaire</label>
+    <textarea id="fCom" placeholder="Facultatif — apparaît en note dans la cellule Excel"></textarea>
+    <div class="alerte" id="alerteJour" hidden></div>
+    <button class="btn" id="enregistrer">Enregistrer</button>
+    <button class="btn sec petit suppr" id="supprimer" hidden>Supprimer ce pointage</button>
+  </section>
+
+  <section class="carte">
+    <h2><span id="titreMois">Mois</span></h2>
+    <div class="totaux">
+      <div><b id="totP">0</b><span>Présentiel (j)</span></div>
+      <div><b id="totD">0</b><span>Distanciel (j)</span></div>
+      <div><b id="totM">0 €</b><span>Montant HT</span></div>
+    </div>
+    <button class="btn" id="exportMois">Exporter le mois (Excel)</button>
+    <button class="btn sec petit" id="exportAnnee">Exporter l'année complète (une feuille par mois)</button>
+  </section>
+
+  <section class="carte">
+    <h2>Pointages du mois</h2>
+    <div id="liste"></div>
+  </section>
+
+  <section class="carte">
+    <details>
+      <summary>Réglages et sauvegarde</summary>
+      <div class="ligne">
+        <div><label for="tauxP">Taux présentiel (€/j)</label><input type="number" id="tauxP" step="1" min="0"></div>
+        <div><label for="tauxD">Taux distanciel (€/j)</label><input type="number" id="tauxD" step="1" min="0"></div>
+      </div>
+      <button class="btn sec petit" id="sauver">Télécharger une sauvegarde (.json)</button>
+      <button class="btn sec petit" id="restaurerBtn">Restaurer une sauvegarde</button>
+      <input type="file" id="restaurer" accept=".json,application/json" hidden>
+      <p class="aide">Les pointages sont enregistrés sur cet appareil. Fais une sauvegarde de temps en temps,
+        ou garde simplement les exports Excel mensuels.</p>
+    </details>
+  </section>
+</main>
+
+<datalist id="lEntreprises"></datalist>
+<datalist id="lNums"></datalist>
+<datalist id="lNoms"></datalist>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="export.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
