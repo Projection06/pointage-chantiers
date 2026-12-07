@@ -1,12 +1,12 @@
 {
-  "name": "Pointage chantiers",
+  "name": "Pointage",
   "short_name": "Pointage",
   "description": "Pointage des journées par chantier et export du tableau de répartition mensuel",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6f9",
+  "background_color": "#ffffff",
   "theme_color": "#1f3a5f",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },

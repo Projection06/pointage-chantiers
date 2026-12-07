@@ -1,5 +1,5 @@
 /* Service worker : l'appli fonctionne hors connexion (chantier sans réseau) */
-const VERSION = 'pointage-chantiers-v1';
+const VERSION = 'pointage-chantiers-v2';
 const FICHIERS = [
   './', 'index.html', 'app.js', 'export.js', 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
